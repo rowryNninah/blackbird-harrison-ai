@@ -8,10 +8,14 @@ import Grid from '@mui/material/Grid';
 import Snackbar from '@mui/material/Snackbar';
 import Typography from '@mui/material/Typography';
 import logo from '../../assets/logo.svg';
+import * as EmailValidator from 'email-validator'
 
 
 export default function LoginForm() {
   const [showAlert, setShowAlert] = useState(false);
+  const [emailError, setEmailError] = useState('');
+  const [passwordError, setPasswordError] = useState('');
+
   const validateForm = (event) => {
     event.preventDefault()
     const data = new FormData(event.currentTarget);
@@ -20,7 +24,34 @@ export default function LoginForm() {
 
     // Add validation code here
 
-  }
+    const validatePassword = (password) => {
+      const minLength = password.length >= 8;
+      const hasUpperCase = /[A-Z]/.test(password);
+      const hasLowerCase = /[a-z]/.test(password);
+      const hasNumbers = /\d/.test(password);
+      const hasSpecialChars = /[^a-zA-Z0-9]/.test(password);
+
+      return minLength && hasUpperCase && hasLowerCase && hasNumbers && hasSpecialChars
+    };
+
+    setEmailError('');
+    setPasswordError('');
+    let isValid = true;
+
+    if(!validatePassword(password)){
+      setPasswordError("Password must be at least 8 characters and include uppercase, lowercase, numbers and special characters");
+      isValid = false;
+    }
+
+    if(!EmailValidator.validate(email)){
+      setEmailError("Please enter a valid email");
+      isValid = false;
+    }
+
+    if(isValid){
+      setShowAlert("Login Successful")
+    }
+  };
 
   const handleSubmit = (event) => {
     event.preventDefault();
@@ -30,7 +61,6 @@ export default function LoginForm() {
       password: data.get('password'),
     });
     validateForm(event);
-    setShowAlert("Login Successful");
   };
 
   return (
@@ -87,6 +117,8 @@ export default function LoginForm() {
               name="email"
               autoComplete="email"
               autoFocus
+              error={!!emailError}
+              helperText={emailError}
             />
             <TextField
               margin="normal"
@@ -97,6 +129,8 @@ export default function LoginForm() {
               type="password"
               id="password"
               autoComplete="current-password"
+              error={!!passwordError}
+              helperText={passwordError}
             />
             <Button
               type="submit"
@@ -112,3 +146,5 @@ export default function LoginForm() {
     </>
   );
 }
+
+
